@@ -1,9 +1,8 @@
-import type { Metadata, Viewport } from "next"; 
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 
-/* ✅ Viewport export (verplicht in Next.js 15+) */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -13,13 +12,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://dtgcleaning.nl"),
 
-  /* Titel: kernzoekterm vooraan, max 60 tekens */
   title: {
     default: "Glazenwasser Nijkerk & Putten | D.T.G. Cleaning",
     template: "%s | D.T.G. Cleaning",
   },
 
-  /* Description: max 160 tekens */
   description:
     "Glazenwasser in Nijkerk en Putten nodig? Professionele glasbewassing met osmosewater. Streeploos schoon, vaste planning. Bel 06-34683019.",
 
@@ -62,8 +59,25 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/images/image.png",
-    apple: "/images/image.png",
+    icon: [
+      {
+        url: "/images/favicon-32x32.png",
+        sizes: "32x32",
+        type: "image/png",
+      },
+      {
+        url: "/images/favicon-48x48.png",
+        sizes: "48x48",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/images/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
 };
 
@@ -75,13 +89,11 @@ export default function RootLayout({
   return (
     <html lang="nl-NL">
       <body className="antialiased pt-20">
-        {/* Navigatie — globaal, geldt voor alle pagina's */}
         <Navigation />
 
-        {/* Hoofdcontent */}
         <main>{children}</main>
 
-        {/* Google Tag Manager — laadt alle analytics-tags (inclusief GA4) */}
+        {/* Google Tag Manager */}
         <Script
           id="gtm-script"
           strategy="afterInteractive"
@@ -94,7 +106,7 @@ export default function RootLayout({
           }}
         />
 
-        {/* Noscript fallback voor GTM */}
+        {/* Google Tag Manager fallback */}
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-WVKPZTJ3"

@@ -8,6 +8,8 @@ type ContactFormData = {
   name?: unknown;
   email?: unknown;
   phone?: unknown;
+  customerType?: unknown;
+  company?: unknown;
   street?: unknown;
   postalCode?: unknown;
   city?: unknown;
@@ -16,22 +18,32 @@ type ContactFormData = {
   message?: unknown;
 };
 
+const customerTypeLabels: Record<string, string> = {
+  particulier: "Particulier",
+  zakelijk: "Zakelijk",
+};
+
 const serviceLabels: Record<string, string> = {
   glasbewassing: "Glasbewassing",
-  zonnepanelen: "Zonnepanelen reiniging",
-  overig: "Overig",
+  gevelreiniging: "Gevelreiniging",
+  zonnepanelen: "Zonnepanelen reinigen",
+  dakgootonderhoud: "Dakgootonderhoud",
+  overig: "Overige werkzaamheden",
 };
 
 const referralLabels: Record<string, string> = {
   google: "Via Google",
   "mond-tot-mond": "Via familie, vrienden of kennissen",
-  buren: "Via buren in de straat",
+  buren: "Via buren of iemand uit de buurt",
   herhaalklant: "Ik ben al klant",
   overig: "Anders",
 };
 
 const getString = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
+
+const hasOwn = (object: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(object, key);
 
 const escapeHtml = (value: string): string =>
   value
@@ -40,7 +52,7 @@ const escapeHtml = (value: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;")
-    .replace(/\r?\n/g, "<br />");
+    .replace(/\r\n|\r|\n/g, "<br />");
 
 export async function POST(req: Request) {
   try {
@@ -58,6 +70,8 @@ export async function POST(req: Request) {
     const name = getString(data.name);
     const email = getString(data.email).toLowerCase();
     const phone = getString(data.phone);
+    const customerType = getString(data.customerType);
+    const company = getString(data.company);
     const street = getString(data.street);
     const postalCode = getString(data.postalCode)
       .replace(/\s+/g, "")
@@ -68,15 +82,7 @@ export async function POST(req: Request) {
     const message = getString(data.message);
 
     // Verplichte velden controleren
-    if (
-      !name ||
-      !email ||
-      !street ||
-      !postalCode ||
-      !city ||
-      !service ||
-      !message
-    ) {
+    if (!name || !email || !customerType || !postalCode || !city || !service) {
       return NextResponse.json(
         { error: "Vul alle verplichte velden in." },
         { status: 400 }
@@ -88,6 +94,7 @@ export async function POST(req: Request) {
       name.length > 120 ||
       email.length > 254 ||
       phone.length > 25 ||
+      company.length > 150 ||
       street.length > 150 ||
       postalCode.length > 6 ||
       city.length > 100 ||
@@ -111,6 +118,14 @@ export async function POST(req: Request) {
       );
     }
 
+    // Klanttype controleren
+    if (!hasOwn(customerTypeLabels, customerType)) {
+      return NextResponse.json(
+        { error: "Selecteer of uw aanvraag particulier of zakelijk is." },
+        { status: 400 }
+      );
+    }
+
     // Nederlandse postcode controleren
     const postalCodeRegex = /^[1-9][0-9]{3}[A-Z]{2}$/;
 
@@ -125,18 +140,15 @@ export async function POST(req: Request) {
     }
 
     // Geselecteerde dienst controleren
-    if (!Object.prototype.hasOwnProperty.call(serviceLabels, service)) {
+    if (!hasOwn(serviceLabels, service)) {
       return NextResponse.json(
         { error: "Selecteer een geldige dienst." },
         { status: 400 }
       );
     }
 
-    // Vindwijze is optioneel, maar wordt gecontroleerd als deze is ingevuld
-    if (
-      referral &&
-      !Object.prototype.hasOwnProperty.call(referralLabels, referral)
-    ) {
+    // Vindwijze controleren wanneer deze is ingevuld
+    if (referral && !hasOwn(referralLabels, referral)) {
       return NextResponse.json(
         {
           error:
@@ -165,26 +177,31 @@ export async function POST(req: Request) {
     const formattedPostalCode =
       `${postalCode.slice(0, 4)} ${postalCode.slice(4)}`;
 
+    const customerTypeLabel = customerTypeLabels[customerType];
     const serviceLabel = serviceLabels[service];
     const referralLabel = referral
       ? referralLabels[referral]
       : "Niet opgegeven";
 
-    // Alle gegevens veilig maken voor HTML
+    // Invoer veilig maken voor HTML
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safePhone = escapeHtml(phone || "Niet opgegeven");
-    const safeStreet = escapeHtml(street);
+    const safeCustomerType = escapeHtml(customerTypeLabel);
+    const safeCompany = escapeHtml(company || "Niet opgegeven");
+    const safeStreet = escapeHtml(street || "Niet opgegeven");
     const safePostalCode = escapeHtml(formattedPostalCode);
     const safeCity = escapeHtml(city);
     const safeService = escapeHtml(serviceLabel);
     const safeReferral = escapeHtml(referralLabel);
-    const safeMessage = escapeHtml(message);
+    const safeMessage = escapeHtml(message || "Geen aanvullende toelichting opgegeven.");
 
     const rows = [
       ["Naam", safeName],
       ["E-mailadres", safeEmail],
       ["Telefoonnummer", safePhone],
+      ["Type klant", safeCustomerType],
+      ["Bedrijfsnaam", safeCompany],
       ["Straat en huisnummer", safeStreet],
       ["Postcode", safePostalCode],
       ["Woonplaats", safeCity],
@@ -211,7 +228,9 @@ export async function POST(req: Request) {
       `Naam: ${name}`,
       `E-mailadres: ${email}`,
       `Telefoonnummer: ${phone || "Niet opgegeven"}`,
-      `Straat en huisnummer: ${street}`,
+      `Type klant: ${customerTypeLabel}`,
+      `Bedrijfsnaam: ${company || "Niet opgegeven"}`,
+      `Straat en huisnummer: ${street || "Niet opgegeven"}`,
       `Postcode: ${formattedPostalCode}`,
       `Woonplaats: ${city}`,
       `Gewenste dienst: ${serviceLabel}`,
@@ -250,7 +269,7 @@ export async function POST(req: Request) {
               <tr>
                 <td style="padding:26px 30px 12px;">
                   <h2 style="margin:0 0 16px;font-size:17px;color:#1a3a52;">
-                    Gegevens van de klant
+                    Gegevens van de aanvrager
                   </h2>
 
                   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;line-height:1.6;">
@@ -262,7 +281,7 @@ export async function POST(req: Request) {
               <tr>
                 <td style="padding:18px 30px 28px;">
                   <h2 style="margin:0 0 12px;font-size:17px;color:#1a3a52;">
-                    Bericht / aanvullende informatie
+                    Toelichting
                   </h2>
 
                   <div style="padding:16px;background-color:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;line-height:1.7;color:#374151;">
@@ -283,8 +302,8 @@ export async function POST(req: Request) {
       `,
       text: `${textRows}
 
-BERICHT / AANVULLENDE INFORMATIE
-${message}
+TOELICHTING
+${message || "Geen aanvullende toelichting opgegeven."}
 
 ---
 Deze aanvraag is verzonden via het contactformulier van dtgcleaning.nl.`,
@@ -306,7 +325,7 @@ Deze aanvraag is verzonden via het contactformulier van dtgcleaning.nl.`,
       {
         success: true,
         message:
-          "Uw offerteaanvraag is succesvol ontvangen. Wij nemen binnen 24 uur contact met u op.",
+          "Uw offerteaanvraag is succesvol ontvangen. Ik neem persoonlijk contact met u op.",
       },
       { status: 200 }
     );

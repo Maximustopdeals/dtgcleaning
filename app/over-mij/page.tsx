@@ -1,32 +1,27 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  HandHeart,
-  Leaf,
-  FileCheck,
-  Phone,
-  Mail,
   ArrowRight,
+  Building2,
   Check,
+  Droplets,
+  HandHeart,
+  Home,
+  MapPin,
+  MessageCircle,
+  Phone,
   Sparkles,
-  Shield,
-  Award,
 } from "lucide-react";
+
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BackToTop from "@/components/BackToTop";
 
-/* ✅ NIEUW: metadata voor /over-mij/ */
 export const metadata: Metadata = {
-  title: "Over Dominique",
+  title: "Over Dominique | D.T.G. Cleaning",
   description:
-    "Maak kennis met Dominique, uw vaste glazenwasser in Nijkerk en omgeving. Persoonlijke service, osmosewater-techniek en oog voor detail.",
-  robots: {
-    index: true,
-    follow: true,
-    "max-snippet": -1,
-    "max-image-preview": "large",
-  },
+    "Maak kennis met Dominique, eigenaar van D.T.G. Cleaning. Persoonlijke glasbewassing en schoonmaakdiensten vanuit Putten, in Nijkerk en omgeving.",
   alternates: {
     canonical: "https://dtgcleaning.nl/over-mij/",
   },
@@ -37,301 +32,467 @@ export const metadata: Metadata = {
     siteName: "D.T.G. Cleaning",
     title: "Over Dominique | D.T.G. Cleaning",
     description:
-      "Maak kennis met Dominique, uw vaste glazenwasser in Nijkerk en omgeving.",
+      "Leer Dominique kennen. Ontdek de persoonlijke werkwijze van D.T.G. Cleaning voor glasbewassing en andere schoonmaakdiensten.",
     images: [
       {
         url: "https://dtgcleaning.nl/images/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Dominique – uw glazenwasser uit Nijkerk",
+        alt: "Dominique van D.T.G. Cleaning",
       },
     ],
   },
 };
-
-// Groen vinkje component voor consistentie
-const GreenCheck = () => (
-  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-    <Check className="w-3 h-3 text-white" />
-  </div>
-);
-
-// Groen vinkje met label component
-const GreenCheckLabel = ({ label }: { label: string }) => (
-  <div className="inline-flex items-center bg-green-100 text-green-700 rounded-full px-3 py-1 text-sm font-medium">
-    <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center mr-2">
-      <Check className="w-2.5 h-2.5 text-white" />
-    </div>
-    {label}
-  </div>
-);
 
 const values = [
   {
     icon: HandHeart,
     title: "Persoonlijke aandacht",
     description:
-      "U bent geen nummer. Ik luister naar uw wensen en kom met een oplossing die écht bij u past. Geen standaardwerk, maar maatwerk.",
+      "U heeft rechtstreeks contact met mij. Ik luister naar uw wensen en bespreek graag welke werkzaamheden bij uw situatie passen.",
   },
   {
-    icon: Leaf,
-    title: "Duurzaam & veilig",
+    icon: Sparkles,
+    title: "Zorgvuldig werken",
     description:
-      "Ik werk uitsluitend met osmosewater – geen chemicaliën, geen strepen, alleen een stralend resultaat. Milieuvriendelijk en veilig voor u en uw omgeving.",
+      "Ik besteed aandacht aan de uitvoering van iedere opdracht. Daarbij kijk ik naar het pand, de werkzaamheden en het gewenste resultaat.",
   },
   {
-    icon: FileCheck,
-    title: "Eerlijk & transparant",
+    icon: MessageCircle,
+    title: "Duidelijke afspraken",
     description:
-      "Geen verrassingen achteraf. Heldere afspraken, vaste prijzen en open communicatie. U weet waar u aan toe bent.",
+      "Vooraf bespreken we uw wensen en de werkzaamheden. Zo weet u wat u kunt verwachten en waar u aan toe bent.",
+  },
+];
+
+const services = [
+  {
+    icon: Droplets,
+    title: "Glasbewassing",
+    description:
+      "Voor schone ramen bij woningen, bedrijfspanden, kantoren en winkels.",
+  },
+  {
+    icon: Building2,
+    title: "Gevelreiniging",
+    description:
+      "Reiniging van gevels, afgestemd op het materiaal en de vervuiling.",
+  },
+  {
+    icon: Sparkles,
+    title: "Zonnepanelenreiniging",
+    description:
+      "Aandacht voor de reiniging en het onderhoud van uw zonnepanelen.",
+  },
+  {
+    icon: Home,
+    title: "Dakgootreiniging",
+    description:
+      "Het verwijderen van bladeren en ander opgehoopt vuil uit dakgoten.",
   },
 ];
 
 export default function OverMijPage() {
   return (
     <>
-      {/* Hero - SEO: zoekwoorden in H1 */}
-      <section className="pt-32 pb-16 bg-gradient-to-br from-[#1a3a52] to-[#2c4a66]">
-        <div className="max-w-7xl mx-auto px-4 text-center text-white">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            Uw glazenwasser uit Nijkerk – Dominique
-          </h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
-            Jarenlange ervaring, passie voor perfectie en een persoonlijke
-            aanpak.{" "}
-            <strong>Uw ramen verdienen het beste.</strong>
-          </p>
-        </div>
-      </section>
+      <main>
+        {/* HERO */}
+        <section className="relative overflow-hidden bg-[#0F2A57] px-5 pb-20 pt-32 sm:px-8 sm:pb-24 lg:px-12 lg:pb-28 lg:pt-40">
+          <div
+            className="absolute -right-32 -top-40 h-96 w-96 rounded-full border-[50px] border-white/[0.04]"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-48 -left-24 h-96 w-96 rounded-full border-[50px] border-[#0FA1CF]/10"
+            aria-hidden="true"
+          />
 
-      {/* Over mij - hoofdcontent */}
-      <section className="py-20 lg:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src="/images/image(5).png"
-                  alt="Dominique – uw glazenwasser in Nijkerk"
-                  className="w-full h-auto"
+          <div className="relative mx-auto max-w-5xl text-center text-white">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold tracking-wide text-[#75D8F2]">
+              <span className="h-2 w-2 rounded-full bg-[#0FA1CF]" />
+              OVER D.T.G. CLEANING
+            </span>
+
+            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+              Maak kennis met{" "}
+              <span className="text-[#46C5E8]">Dominique.</span>
+            </h1>
+
+            <p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-white/80 sm:text-xl">
+              Het gezicht achter D.T.G. Cleaning. Persoonlijke aandacht,
+              duidelijke afspraken en zorgvuldig uitgevoerde
+              schoonmaakwerkzaamheden.
+            </p>
+
+            <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link
+                href="/contact"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0FA1CF] px-8 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#078BB5]"
+              >
+                Neem contact op
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+
+              <Link
+                href="/schoonmaakdiensten"
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/30 px-8 py-4 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Bekijk mijn diensten
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* PERSOONLIJKE INTRODUCTIE */}
+        <section className="bg-white px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
+            <div className="relative mx-auto w-full max-w-xl">
+              <div className="absolute -bottom-5 -right-5 h-2/3 w-2/3 rounded-3xl bg-[#0FA1CF]/10" />
+
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#F5F7FA] shadow-xl">
+                <Image
+                  src="/images/dominique-dtg-cleaning.webp"
+                  alt="Dominique, eigenaar van D.T.G. Cleaning"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-6 -right-6 bg-white rounded-2xl shadow-xl p-6 max-w-xs hidden lg:block">
-                <p className="text-gray-700 italic text-sm mb-3">
-                  &quot;Perfectie zit niet in één detail, maar in de zorg en
-                  aandacht die ik aan elk project geef.&quot;
-                </p>
-                <p className="text-[#1a3a52] font-semibold text-sm">
-                  — Dominique
-                </p>
+
+              <div className="absolute -bottom-7 left-5 right-5 rounded-2xl border border-[#E6ECF2] bg-white p-5 shadow-xl sm:left-8 sm:right-8">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0F2A57]">
+                    <HandHeart className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#0F2A57]">
+                      Persoonlijk contact
+                    </p>
+                    <p className="text-sm text-[#526174]">
+                      Rechtstreeks met Dominique
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <span className="inline-block bg-[#1a3a52]/10 text-[#1a3a52] rounded-full px-4 py-2 text-sm font-semibold mb-4">
-                OVER MIJ
+            <div className="pt-8 lg:pt-0">
+              <span className="mb-5 inline-flex rounded-full bg-[#0FA1CF]/10 px-4 py-2 text-sm font-bold tracking-wide text-[#078BB5]">
+                EVEN VOORSTELLEN
               </span>
-              <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-                Dominique – uw vaste{" "}
-                <span className="text-[#1a3a52]">glazenwasser</span>
+
+              <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#0F2A57] sm:text-4xl lg:text-5xl">
+                Ik ben Dominique, het gezicht achter D.T.G. Cleaning.
               </h2>
-              <div className="space-y-4 text-gray-600 mb-8">
+
+              <div className="mt-7 space-y-5 text-base leading-8 text-[#526174] sm:text-lg">
                 <p>
-                  Ik ben <strong>Dominique</strong>, eigenaar van D.T.G.
-                  Cleaning. Al jarenlang zet ik mij met passie en precisie in
-                  voor
-                  <strong>
-                    {" "}
-                    glasbewassing in Nijkerk en omgeving
-                  </strong>
-                  .
+                  Met D.T.G. Cleaning help ik particulieren en bedrijven
+                  met glasbewassing en verschillende andere
+                  schoonmaakwerkzaamheden.
                 </p>
+
                 <p>
-                  Mijn aanpak combineert traditioneel vakmanschap met moderne
-                  technieken zoals
-                  <strong> osmosewater</strong>. Het resultaat?{" "}
-                  <strong>Streeploos schone ramen</strong> die langer mooi
-                  blijven – zonder chemicaliën en zonder gedoe.
+                  Ik vind het belangrijk dat u weet met wie u zaken doet.
+                  Daarom heeft u rechtstreeks contact met mij. Ik luister
+                  naar uw wensen, denk met u mee en bespreek vooraf wat er
+                  nodig is.
                 </p>
+
                 <p>
-                  Of u nu een <strong>particulier</strong> bent die zijn woning
-                  wil laten stralen of een <strong>bedrijf</strong> dat kiest
-                  voor een vast onderhoudscontract – ik sta voor u klaar.
+                  Mijn werkzaamheden voer ik uit in Putten, Nijkerk en
+                  omgeving. Of het nu gaat om de ramen van uw woning of
+                  het onderhoud van een bedrijfspand: ik kijk samen met u
+                  naar een passende aanpak.
                 </p>
               </div>
 
-              <div className="bg-blue-50 border-l-4 border-[#1a3a52] rounded-r-xl p-6 mb-8">
-                <p className="text-gray-800 font-semibold mb-2">
-                  💡 Persoonlijke service – altijd hetzelfde gezicht
-                </p>
-                <p className="text-gray-600">
-                  Voor de meeste opdrachten kom ik zelf bij u langs. Bij grotere
-                  projecten werk ik samen met een vaste, ervaren vakman. Zo
-                  blijft de kwaliteit hoog en de communicatie helder.
-                </p>
+              <div className="mt-8 rounded-2xl border border-[#DCEAF1] bg-[#F5F9FC] p-6">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F2A57]">
+                    <MapPin className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-[#0F2A57]">
+                      Werkzaam vanuit Putten
+                    </h3>
+                    <p className="mt-1 leading-7 text-[#526174]">
+                      Ik help klanten in Putten, Nijkerk en omliggende
+                      plaatsen. Neem gerust contact op om de mogelijkheden
+                      voor uw locatie te bespreken.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="mt-9 flex flex-col gap-4 sm:flex-row">
                 <Link
                   href="/contact"
-                  className="bg-[#1a3a52] text-white rounded-full px-8 py-4 font-semibold hover:bg-[#2c4a66] transition-colors flex items-center justify-center"
+                  className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0F2A57] px-8 py-4 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#173D70]"
                 >
-                  Vrijblijvend kennismaken{" "}
-                  <ArrowRight className="w-5 h-5 ml-2" />
+                  Bespreek uw wensen
+                  <ArrowRight className="h-5 w-5" />
                 </Link>
+
                 <a
-                  href="tel:0634683019"
-                  className="border-2 border-[#1a3a52] text-[#1a3a52] rounded-full px-8 py-4 font-semibold hover:bg-[#1a3a52] hover:text-white transition-colors flex items-center justify-center"
+                  href="tel:+31634683019"
+                  className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-[#D7E0E9] px-7 py-4 font-semibold text-[#0F2A57] transition-colors hover:border-[#0FA1CF] hover:bg-[#F5F9FC]"
                 >
-                  <Phone className="w-5 h-5 mr-2" /> 06-34683019
+                  <Phone className="h-5 w-5" />
+                  06-34683019
                 </a>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Waarden sectie */}
-      <section className="py-20 lg:py-28 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="inline-block bg-[#1a3a52]/10 text-[#1a3a52] rounded-full px-4 py-2 text-sm font-semibold mb-4">
-              MIJN WAARDEN
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-              Waar ik voor sta als uw glazenwasser
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Drie kernwaarden die bepalen hoe ik werk – en hoe u het resultaat
-              merkt.
-            </p>
+        {/* MIJN WERKWIJZE */}
+        <section className="bg-[#F5F7FA] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto mb-14 max-w-3xl text-center">
+              <span className="mb-5 inline-flex rounded-full bg-[#0FA1CF]/10 px-4 py-2 text-sm font-bold tracking-wide text-[#078BB5]">
+                MIJN WERKWIJZE
+              </span>
+
+              <h2 className="text-3xl font-bold tracking-tight text-[#0F2A57] sm:text-4xl lg:text-5xl">
+                Goed werk begint met aandacht.
+              </h2>
+
+              <p className="mt-5 text-lg leading-8 text-[#526174]">
+                Iedere woning en ieder bedrijfspand is anders. Daarom
+                vind ik het belangrijk om eerst goed te luisteren en
+                vervolgens de werkzaamheden af te stemmen op uw situatie.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3">
+              {values.map((value) => {
+                const Icon = value.icon;
+
+                return (
+                  <article
+                    key={value.title}
+                    className="rounded-3xl border border-[#E5EAF0] bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg lg:p-9"
+                  >
+                    <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2A57]">
+                      <Icon className="h-7 w-7 text-white" />
+                    </div>
+
+                    <h3 className="text-xl font-bold text-[#0F2A57]">
+                      {value.title}
+                    </h3>
+
+                    <p className="mt-4 leading-7 text-[#526174]">
+                      {value.description}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {values.map((v, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm hover:shadow-lg transition-shadow"
+        </section>
+
+        {/* DIENSTEN */}
+        <section className="bg-white px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid items-end gap-8 lg:grid-cols-2">
+              <div>
+                <span className="mb-5 inline-flex rounded-full bg-[#0FA1CF]/10 px-4 py-2 text-sm font-bold tracking-wide text-[#078BB5]">
+                  WAT IK DOE
+                </span>
+
+                <h2 className="text-3xl font-bold tracking-tight text-[#0F2A57] sm:text-4xl lg:text-5xl">
+                  Eén aanspreekpunt voor verschillende diensten.
+                </h2>
+              </div>
+
+              <p className="text-lg leading-8 text-[#526174]">
+                Naast glasbewassing kunt u bij D.T.G. Cleaning terecht
+                voor verschillende aanvullende schoonmaakwerkzaamheden.
+                Bekijk wat ik voor uw woning of bedrijfspand kan betekenen.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {services.map((service) => {
+                const Icon = service.icon;
+
+                return (
+                  <Link
+                    key={service.title}
+                    href="/schoonmaakdiensten"
+                    className="group rounded-3xl border border-[#E5EAF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#0FA1CF]/40 hover:shadow-xl"
+                  >
+                    <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2A57] transition-colors group-hover:bg-[#0FA1CF]">
+                      <Icon className="h-7 w-7 text-white" />
+                    </div>
+
+                    <h3 className="text-lg font-bold text-[#0F2A57]">
+                      {service.title}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-7 text-[#526174]">
+                      {service.description}
+                    </p>
+
+                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#078BB5]">
+                      Bekijk de diensten
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-10 text-center">
+              <Link
+                href="/schoonmaakdiensten"
+                className="inline-flex items-center gap-3 font-bold text-[#0F2A57] transition-colors hover:text-[#078BB5]"
               >
-                <div className="w-14 h-14 bg-[#1a3a52]/10 rounded-2xl flex items-center justify-center mb-6">
-                  <v.icon className="w-7 h-7 text-[#1a3a52]" />
-                </div>
-                <h3 className="text-xl font-bold mb-3">{v.title}</h3>
-                <p className="text-gray-600">{v.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Waarom D.T.G. Cleaning */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="inline-block bg-[#1a3a52]/10 text-[#1a3a52] rounded-full px-4 py-2 text-sm font-semibold mb-4">
-              WAAROM D.T.G. CLEANING
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-              Waarom u voor mij kiest
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Vier redenen waarom klanten in Nijkerk en omgeving al jaren voor
-              mij kiezen.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow">
-              <div className="w-14 h-14 bg-[#1a3a52] rounded-full flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">Streeploos resultaat</h3>
-              <p className="text-gray-600 text-sm">
-                Osmosewater-techniek voor glas dat er dagenlang perfect
-                uitziet.
-              </p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow">
-              <div className="w-14 h-14 bg-[#1a3a52] rounded-full flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">Veilig & verzekerd</h3>
-              <p className="text-gray-600 text-sm">
-                Volledig aansprakelijkheidsverzekerd. Uw pand is in veilige
-                handen.
-              </p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow">
-              <div className="w-14 h-14 bg-[#1a3a52] rounded-full flex items-center justify-center mx-auto mb-4">
-                <Award className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">Vaste kwaliteit</h3>
-              <p className="text-gray-600 text-sm">
-                Vaste glazenwasser, vaste dag. Geen verrassingen, wel resultaat.
-              </p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow">
-              <div className="w-14 h-14 bg-[#1a3a52] rounded-full flex items-center justify-center mx-auto mb-4">
-                <HandHeart className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">Persoonlijke service</h3>
-              <p className="text-gray-600 text-sm">
-                Ik neem de tijd voor u. Geen haastwerk, maar aandacht voor
-                detail.
-              </p>
+                Bekijk alle schoonmaakdiensten
+                <ArrowRight className="h-5 w-5" />
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="bg-[#1a3a52] rounded-3xl p-8 md:p-12 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-              Klaar voor streeploos schone ramen?
-            </h2>
-            <p className="text-white/80 mb-6">
-              Neem vrijblijvend contact op – ik kom graag langs voor een
-              kennismaking.
-            </p>
+        {/* PERSOONLIJKE AFSPRAKEN */}
+        <section className="bg-[#F5F7FA] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+            <div>
+              <span className="mb-5 inline-flex rounded-full bg-[#0FA1CF]/10 px-4 py-2 text-sm font-bold tracking-wide text-[#078BB5]">
+                AFGESTEMD OP UW WENSEN
+              </span>
 
-            <div className="flex flex-wrap justify-center gap-3 mb-8">
-              <div className="inline-flex items-center bg-white/10 text-white rounded-full px-4 py-2 text-sm">
-                <GreenCheck />
-                <span className="ml-2">Persoonlijke service</span>
-              </div>
-              <div className="inline-flex items-center bg-white/10 text-white rounded-full px-4 py-2 text-sm">
-                <GreenCheck />
-                <span className="ml-2">Vrijblijvend kennismaken</span>
-              </div>
-              <div className="inline-flex items-center bg-white/10 text-white rounded-full px-4 py-2 text-sm">
-                <GreenCheck />
-                <span className="ml-2">Snelle reactie</span>
-              </div>
-            </div>
+              <h2 className="text-3xl font-bold tracking-tight text-[#0F2A57] sm:text-4xl">
+                U bepaalt wat bij u past.
+              </h2>
 
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <p className="mt-6 text-lg leading-8 text-[#526174]">
+                Iedere klant heeft eigen wensen. Daarom bepaalt u zelf
+                hoe vaak u uw ramen of andere onderdelen wilt laten
+                reinigen. Heeft u behoefte aan advies? Dan bespreek ik
+                graag samen met u de mogelijkheden.
+              </p>
+
+              <p className="mt-5 leading-8 text-[#526174]">
+                We kijken naar de werkzaamheden, de situatie en uw
+                budget. Zo maken we duidelijke afspraken die aansluiten
+                op wat u nodig heeft.
+              </p>
+
               <Link
                 href="/contact"
-                className="bg-white text-[#1a3a52] rounded-full px-8 py-4 font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center"
+                className="mt-8 inline-flex items-center gap-3 font-bold text-[#0F2A57] transition-colors hover:text-[#078BB5]"
               >
-                <Mail className="w-5 h-5 mr-2" /> Vrijblijvend offerte aanvragen
+                Bespreek uw wensen
+                <ArrowRight className="h-5 w-5" />
               </Link>
-              <a
-                href="tel:0634683019"
-                className="border-2 border-white text-white rounded-full px-8 py-4 font-semibold hover:bg-white/10 transition-colors flex items-center justify-center"
+            </div>
+
+            <div className="relative overflow-hidden rounded-3xl bg-[#0F2A57] p-8 text-white shadow-xl sm:p-10 lg:p-12">
+              <div
+                className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.05]"
+                aria-hidden="true"
+              />
+
+              <div className="relative">
+                <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0FA1CF]">
+                  <Check className="h-7 w-7 text-white" />
+                </div>
+
+                <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#75D8F2]">
+                  D.T.G. Cleaning
+                </p>
+
+                <h3 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
+                  Persoonlijk contact. Duidelijke afspraken.
+                </h3>
+
+                <p className="mt-5 leading-8 text-white/75">
+                  U bespreekt uw wensen rechtstreeks met mij. Ik denk
+                  met u mee en geef duidelijk aan wat de mogelijkheden
+                  zijn.
+                </p>
+
+                <div className="mt-8 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <Check className="h-5 w-5 shrink-0 text-[#46C5E8]" />
+                    <span className="text-white/90">
+                      Rechtstreeks contact met Dominique
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Check className="h-5 w-5 shrink-0 text-[#46C5E8]" />
+                    <span className="text-white/90">
+                      Werkzaam vanuit Putten
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Check className="h-5 w-5 shrink-0 text-[#46C5E8]" />
+                    <span className="text-white/90">
+                      Werkzaam voor particulieren en bedrijven
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* AFSLUITENDE CTA */}
+        <section className="relative overflow-hidden bg-[#0F2A57] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+          <div
+            className="absolute -right-32 -top-40 h-96 w-96 rounded-full border-[50px] border-white/[0.04]"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-48 -left-24 h-96 w-96 rounded-full border-[50px] border-[#0FA1CF]/10"
+            aria-hidden="true"
+          />
+
+          <div className="relative mx-auto max-w-4xl text-center">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#46C5E8]">
+              D.T.G. CLEANING
+            </span>
+
+            <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Zullen we kennismaken?
+            </h2>
+
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/75">
+              Heeft u vragen of wilt u weten wat ik voor uw woning of
+              bedrijfspand kan betekenen? Neem gerust contact met mij op.
+              Ik bespreek graag de mogelijkheden met u.
+            </p>
+
+            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link
+                href="/contact"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0FA1CF] px-9 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#078BB5]"
               >
-                <Phone className="w-5 h-5 mr-2" /> 06-34683019
+                Neem contact op
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+
+              <a
+                href="tel:+31634683019"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/30 px-8 py-4 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <Phone className="h-5 w-5" />
+                06-34683019
               </a>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Footer, WhatsApp, BackToTop */}
+      {/* Ruimte tussen de CTA en footer */}
+      <div className="h-12 lg:h-20" aria-hidden="true" />
+
       <Footer />
       <WhatsAppButton />
       <BackToTop />

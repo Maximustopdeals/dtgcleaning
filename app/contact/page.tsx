@@ -1,15 +1,21 @@
+
 "use client";
 
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BackToTop from "@/components/BackToTop";
 
-import { useState } from "react";
+import {
+  useId,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+
 import {
   Phone,
   Mail,
   MapPin,
-  Clock,
   ChevronDown,
   CheckCircle,
   AlertCircle,
@@ -18,56 +24,82 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-// FAQ data
+type FormData = {
+  name: string;
+  email: string;
+  phone: string;
+  customerType: string;
+  company: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  service: string;
+  referral: string;
+  message: string;
+};
+
+const initialFormData: FormData = {
+  name: "",
+  email: "",
+  phone: "",
+  customerType: "",
+  company: "",
+  street: "",
+  postalCode: "",
+  city: "",
+  service: "",
+  referral: "",
+  message: "",
+};
+
 const faqs = [
   {
     question: "Bij welk weer kan glasbewassing niet doorgaan?",
     answer:
-      "Bij extreme weersomstandigheden zoals zware regenval, stormachtige wind (windkracht 6 of hoger) of onweer werken wij niet. Uw veiligheid en een perfect resultaat gaan altijd voorop.",
+      "Bij extreme weersomstandigheden, zoals zware regenval, harde wind of onweer, kan glasbewassing niet verantwoord zijn. In dat geval bespreek ik met u een passend alternatief moment.",
   },
   {
     question: "Wat doet vorst met glasbewassing?",
     answer:
-      "Bij temperaturen onder de -2°C werken wij niet. De schoonmaakmiddelen bevriezen op het glas en ladders worden glad. Uw veiligheid en een perfect resultaat gaan voor.",
+      "Bij vorst kan glasbewassing minder veilig en minder effectief zijn. Daarom beoordeel ik de omstandigheden vooraf. Als het werk niet verantwoord kan worden uitgevoerd, plannen we in overleg een ander moment.",
   },
   {
     question: "Hoe vaak moet ik mijn ramen laten wassen?",
     answer:
-      "Voor woningen adviseren wij 4 tot 6 keer per jaar. Voor bedrijfspanden is dat elke 4 tot 8 weken – afhankelijk van de ligging en vervuiling. Met een vast contract bent u verzekerd van een vaste planning en bespaart u tot 20%.",
+      "Dat bepaalt u zelf. Of het nu om uw woning of bedrijfspand gaat, u kiest hoe vaak u de ramen wilt laten reinigen. Wilt u advies over een passend onderhoudsschema? Dan bespreek ik graag samen met u de mogelijkheden. Zo stemmen we de frequentie af op uw wensen, de situatie en uw budget.",
   },
   {
     question: "Werkt u ook in het weekend?",
     answer:
-      "Nee, in het weekend zijn wij gesloten. Voor spoed kunt u ons uiteraard wel bereiken via telefoon of e-mail – wij reageren binnen 24 uur.",
+      "Mijn werkzaamheden plan ik in overleg met u. Heeft u een specifieke voorkeur voor een dag of tijdstip? Dan bespreek ik graag wat mogelijk is.",
   },
   {
     question: "Hoe kan ik een offerte aanvragen?",
     answer:
-      "Via het contactformulier op deze pagina, per e-mail of telefonisch. Wij komen graag vrijblijvend bij u langs voor een offerte op maat – geheel zonder verplichtingen.",
+      "U kunt een offerte aanvragen via het contactformulier op deze pagina, telefonisch of per e-mail. Ik neem persoonlijk contact met u op om uw wensen en de werkzaamheden te bespreken.",
   },
   {
     question: "Wat zijn uw betaalvoorwaarden?",
     answer:
-      "Wij factureren altijd achteraf. Voor eenmalige projecten en losse bestellingen ontvangt u een factuur met 14 dagen betaaltermijn. Voor vaste onderhoudscontracten volgt maandelijks een factuur, eveneens met 14 dagen betaaltermijn. U betaalt pas als u tevreden bent.",
+      "De prijs en betaalafspraken bespreek ik vooraf met u. Zo weet u waar u aan toe bent voordat de werkzaamheden worden uitgevoerd.",
   },
   {
     question: "Heeft u een aansprakelijkheidsverzekering?",
     answer:
-      "Jazeker, wij zijn volledig verzekerd voor bedrijfsaansprakelijkheid en beroepsaansprakelijkheid. Mocht er onverhoopt iets beschadigd raken, dan staat u niet voor de kosten. Uw pand is bij ons in veilige handen.",
+      "Mijn werkzaamheden zijn verzekerd via een aansprakelijkheidsverzekering. De precieze dekking is afhankelijk van de polisvoorwaarden.",
   },
   {
     question: "Gebruikt u milieuverantwoorde schoonmaakmiddelen?",
     answer:
-      "Ja, wij werken uitsluitend met osmosewater en biologisch afbreekbare, milieuvriendelijke schoonmaakmiddelen. Geen agressieve chemicaliën – veilig voor mens, dier, plant én het milieu. Bovendien is het resultaat streeploos en blijft het langer mooi.",
+      "Bij de keuze van schoonmaakmiddelen houd ik rekening met de werkzaamheden en de ondergrond. Voor glasbewassing maak ik onder andere gebruik van osmosewater. Dit is gezuiverd water dat geschikt is voor het reinigen van glas.",
   },
   {
     question: "Hoe lang van tevoren moet ik een afspraak plannen?",
     answer:
-      "Voor losse projecten adviseren wij minimaal 1 tot 2 weken van tevoren. Wilt u zeker zijn van een vaste dag? Sluit dan een onderhoudscontract af – dan ligt uw planning voor het hele jaar vast. Voor spoed of advies kunt u altijd bellen, appen of het contactformulier invullen.",
+      "Dat hangt af van de werkzaamheden en mijn beschikbare planning. Neem gerust contact met mij op. Dan bespreken we uw wensen en kijken we samen naar een geschikt moment.",
   },
 ];
 
-// FAQ Schema voor rich snippets in Google
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -81,44 +113,46 @@ const faqSchema = {
   })),
 };
 
-const initialFormData = {
-  name: "",
-  email: "",
-  phone: "",
-  street: "",
-  postalCode: "",
-  city: "",
-  service: "",
-  referral: "",
-  message: "",
-};
-
 const inputClassName =
-  "w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:border-transparent outline-none transition-all";
+  "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:border-[#1a3a52] focus:ring-2 focus:ring-[#1a3a52]/20";
 
-const inputStyle = {
-  "--tw-ring-color": "#1a3a52",
-} as React.CSSProperties;
+const requiredLabel = (
+  <>
+    <span className="text-red-600" aria-hidden="true">
+      *
+    </span>
+    <span className="sr-only"> verplicht</span>
+  </>
+);
+
+const optionalLabel = (
+  <span className="ml-1 text-xs font-normal text-gray-400">
+    (optioneel)
+  </span>
+);
 
 export default function ContactPage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
+
   const [statusMessage, setStatusMessage] = useState("");
 
-  const toggleFAQ = (index: number) =>
-    setOpenFAQ(openFAQ === index ? null : index);
+  const faqId = useId();
 
   const handleChange = (
-    e: React.ChangeEvent<
+    event: ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
+    const { name, value } = event.currentTarget;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
     }));
 
     if (status === "error") {
@@ -127,8 +161,8 @@ export default function ContactPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (status === "loading") return;
 
@@ -136,7 +170,7 @@ export default function ContactPage() {
     setStatusMessage("");
 
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -144,11 +178,18 @@ export default function ContactPage() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const data = (await response.json()) as {
+        success?: boolean;
+        message?: string;
+        error?: string;
+      };
 
-      if (res.ok && data.success) {
+      if (response.ok && data.success) {
         setStatus("success");
-        setStatusMessage(data.message);
+        setStatusMessage(
+          data.message || "Uw aanvraag is succesvol ontvangen."
+        );
+
         setFormData({ ...initialFormData });
       } else {
         setStatus("error");
@@ -160,234 +201,358 @@ export default function ContactPage() {
     } catch {
       setStatus("error");
       setStatusMessage(
-        "Er is een netwerkfout opgetreden. Probeer het later opnieuw of bel ons direct op 06-34683019."
+        "Er is een netwerkfout opgetreden. Probeer het later opnieuw of neem telefonisch contact op via 06-34683019."
       );
     }
   };
 
+  const toggleFAQ = (index: number) => {
+    setOpenFAQ((current) => (current === index ? null : index));
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* FAQ Schema voor Google Rich Snippets */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema),
+        }}
       />
 
       {/* Hero */}
       <section
-        className="text-white py-16 md:py-24"
-        style={{ backgroundColor: "#1a3a52" }}
+        className="relative isolate overflow-hidden bg-[#1a3a52] text-white"
+        aria-labelledby="contact-hero-title"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">
-            Contact met D.T.G. Cleaning – glazenwasser in Nijkerk
-          </h1>
-          <p className="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto">
-            Heeft u vragen of wilt u een vrijblijvende offerte?
-            <strong> Wij reageren binnen 24 uur – vaak nog sneller.</strong>
-          </p>
-        </div>
-      </section>
+        {/* Subtiele achtergrondaccenten */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-40 h-[480px] w-[480px] rounded-full bg-[#0FA1CF]/15 blur-3xl"
+        />
 
-      {/* Contact Grid */}
-      <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Info + FAQ */}
-          <div className="space-y-8">
-            <div>
-              <h2
-                className="text-2xl font-bold mb-6"
-                style={{ color: "#1a3a52" }}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-48 -left-32 h-[420px] w-[420px] rounded-full bg-white/[0.06] blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
+            {/* Introductie */}
+            <div className="max-w-3xl">
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2 text-xs font-semibold tracking-[0.16em] text-white/90">
+                <span className="h-2 w-2 rounded-full bg-[#0FA1CF]" />
+                PERSOONLIJK CONTACT
+              </div>
+
+              <h1
+                id="contact-hero-title"
+                className="max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl"
               >
-                Neem direct contact op
-              </h2>
-              <p className="text-gray-600 mb-6">
-                Belt u liever? Wij zijn bereikbaar tijdens kantooruren. Of stuur
-                een bericht – wij reageren snel.
+                Laten we kennismaken.
+                <span className="mt-2 block text-[#63C7E8]">
+                  Ik help u graag verder.
+                </span>
+              </h1>
+
+              <p className="mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
+                Heeft u een vraag of wilt u weten wat uw
+                schoonmaakwerkzaamheden kosten? Vertel mij wat u nodig heeft.
+                Ik bespreek graag persoonlijk met u de mogelijkheden.
               </p>
 
-              <div className="space-y-4">
+              <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <a
+                  href="#offerteformulier"
+                  className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#0FA1CF] px-7 py-4 font-semibold text-white shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D91BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a3a52]"
+                >
+                  Vrijblijvend offerte aanvragen
+                  <ChevronDown className="h-5 w-5" aria-hidden="true" />
+                </a>
+
                 <a
                   href="tel:+31634683019"
-                  className="flex items-center gap-3 text-gray-700 hover:text-[#1a3a52] transition-colors group"
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-4 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <div className="w-10 h-10 bg-[#1a3a52]/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-[#1a3a52]/20 transition-colors">
-                    <Phone className="w-5 h-5" style={{ color: "#1a3a52" }} />
-                  </div>
-                  <div>
-                    <span className="text-sm text-gray-500">
-                      Bel ons direct
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  06-34683019
+                </a>
+              </div>
+            </div>
+
+            {/* Vertrouwensblok */}
+            <div className="relative lg:justify-self-end lg:w-full lg:max-w-md">
+              <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-7 shadow-2xl shadow-black/10 backdrop-blur-sm sm:p-9">
+                <span className="text-sm font-medium tracking-wide text-[#63C7E8]">
+                  D.T.G. CLEANING
+                </span>
+
+                <h2 className="mt-4 text-2xl font-bold leading-snug sm:text-3xl">
+                  Persoonlijk contact. Duidelijke afspraken.
+                </h2>
+
+                <p className="mt-4 text-sm leading-7 text-white/70 sm:text-base">
+                  Geen ingewikkelde stappen. U bespreekt uw wensen rechtstreeks
+                  met mij. Samen kijken we naar de werkzaamheden en een
+                  passende aanpak.
+                </p>
+
+                <div className="my-7 h-px bg-white/15" />
+
+                <ul className="space-y-4">
+                  <li className="flex items-center gap-3 text-sm text-white/90">
+                    <CheckCircle
+                      className="h-5 w-5 shrink-0 text-[#63C7E8]"
+                      aria-hidden="true"
+                    />
+                    Rechtstreeks contact
+                  </li>
+
+                  <li className="flex items-center gap-3 text-sm text-white/90">
+                    <CheckCircle
+                      className="h-5 w-5 shrink-0 text-[#63C7E8]"
+                      aria-hidden="true"
+                    />
+                    Vooraf duidelijkheid over de werkzaamheden
+                  </li>
+
+                  <li className="flex items-center gap-3 text-sm text-white/90">
+                    <CheckCircle
+                      className="h-5 w-5 shrink-0 text-[#63C7E8]"
+                      aria-hidden="true"
+                    />
+                    Vrijblijvend uw mogelijkheden bespreken
+                  </li>
+                </ul>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-3 -right-3 -z-10 h-24 w-24 rounded-2xl border border-[#0FA1CF]/40"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent"
+        />
+      </section>
+
+      {/* Contact en formulier */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-12">
+          {/* Contactinformatie */}
+          <div className="space-y-8">
+            <div>
+              <h2 className="mb-3 text-2xl font-bold text-[#1a3a52]">
+                Ik help u graag verder
+              </h2>
+
+              <p className="mb-7 leading-relaxed text-gray-600">
+                Heeft u liever rechtstreeks contact? U kunt mij telefonisch
+                bereiken of een e-mail sturen. Ik bespreek graag uw vraag of
+                offerteaanvraag.
+              </p>
+
+              <div className="space-y-5">
+                <a
+                  href="tel:+31634683019"
+                  className="group flex items-center gap-4 text-gray-700 transition-colors hover:text-[#1a3a52]"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1a3a52]/10 transition-colors group-hover:bg-[#1a3a52]/20">
+                    <Phone className="h-5 w-5 text-[#1a3a52]" />
+                  </span>
+
+                  <span>
+                    <span className="block text-sm text-gray-500">
+                      Telefonisch contact
                     </span>
-                    <p className="font-semibold">06-34683019</p>
-                  </div>
+                    <span className="font-semibold">06-34683019</span>
+                  </span>
                 </a>
 
                 <a
                   href="mailto:info@dtgcleaning.nl"
-                  className="flex items-center gap-3 text-gray-700 hover:text-[#1a3a52] transition-colors group"
+                  className="group flex items-center gap-4 text-gray-700 transition-colors hover:text-[#1a3a52]"
                 >
-                  <div className="w-10 h-10 bg-[#1a3a52]/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-[#1a3a52]/20 transition-colors">
-                    <Mail className="w-5 h-5" style={{ color: "#1a3a52" }} />
-                  </div>
-                  <div>
-                    <span className="text-sm text-gray-500">
-                      Stuur een e-mail
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1a3a52]/10 transition-colors group-hover:bg-[#1a3a52]/20">
+                    <Mail className="h-5 w-5 text-[#1a3a52]" />
+                  </span>
+
+                  <span>
+                    <span className="block text-sm text-gray-500">
+                      E-mail
                     </span>
-                    <p className="font-semibold">info@dtgcleaning.nl</p>
-                  </div>
+                    <span className="font-semibold">
+                      info@dtgcleaning.nl
+                    </span>
+                  </span>
                 </a>
 
-                <div className="flex items-center gap-3 text-gray-700 group">
-                  <div className="w-10 h-10 bg-[#1a3a52]/10 rounded-full flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5" style={{ color: "#1a3a52" }} />
-                  </div>
-                  <div>
-                    <span className="text-sm text-gray-500">Werkgebied</span>
-                    <p className="font-semibold">
-                      Nijkerk, Putten, Harderwijk, Barneveld, Ermelo en
-                      Voorthuizen
-                    </p>
-                  </div>
-                </div>
+                <div className="flex items-center gap-4 text-gray-700">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1a3a52]/10">
+                    <MapPin className="h-5 w-5 text-[#1a3a52]" />
+                  </span>
 
-                <div className="flex items-center gap-3 text-gray-700 group">
-                  <div className="w-10 h-10 bg-[#1a3a52]/10 rounded-full flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-5 h-5" style={{ color: "#1a3a52" }} />
-                  </div>
-                  <div>
-                    <span className="text-sm text-gray-500">
-                      Openingstijden
+                  <span>
+                    <span className="block text-sm text-gray-500">
+                      Werkgebied
                     </span>
-                    <p className="font-semibold">Ma - Vr: 07:00 - 18:00</p>
-                  </div>
+                    <span className="font-semibold">
+                      Putten, Nijkerk en omgeving
+                    </span>
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Werkgebied uitgebreid */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3
-                className="font-semibold mb-3 flex items-center gap-2"
-                style={{ color: "#1a3a52" }}
-              >
-                <MapPin className="w-5 h-5" style={{ color: "#1a3a52" }} />
-                Ons werkgebied
+            {/* Werkgebied */}
+            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 flex items-center gap-2 font-semibold text-[#1a3a52]">
+                <MapPin className="h-5 w-5" />
+                Werkzaam in de regio
               </h3>
 
               <div className="flex flex-wrap gap-2">
                 {[
-                  "Nijkerk",
                   "Putten",
-                  "Harderwijk",
+                  "Nijkerk",
                   "Barneveld",
                   "Ermelo",
+                  "Harderwijk",
                   "Voorthuizen",
-                ].map((loc) => (
+                ].map((place) => (
                   <span
-                    key={loc}
-                    className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm"
+                    key={place}
+                    className="rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700"
                   >
-                    {loc}
+                    {place}
                   </span>
                 ))}
               </div>
 
-              <p className="text-gray-500 text-sm mt-3">
-                Woont u in een andere plaats? Neem contact op – wij komen graag
-                in overleg.
+              <p className="mt-4 text-sm leading-relaxed text-gray-500">
+                Twijfelt u of uw plaats binnen mijn werkgebied valt? Neem
+                gerust contact op om de mogelijkheden te bespreken.
               </p>
             </div>
 
-            {/* Vertrouwenstoevoeging */}
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+            {/* Vertrouwen */}
+            <div className="flex items-start gap-3 rounded-xl border border-[#1a3a52]/10 bg-[#1a3a52]/5 p-5">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1a3a52]" />
+
               <div>
-                <p className="text-sm text-green-800 font-semibold">
-                  100% vrijblijvend
+                <p className="font-semibold text-[#1a3a52]">
+                  Persoonlijk en vrijblijvend
                 </p>
-                <p className="text-sm text-green-700">
-                  Geen verplichtingen, duidelijke prijzen en u betaalt pas na
-                  uitvoering.
+
+                <p className="mt-1 text-sm leading-relaxed text-gray-600">
+                  U heeft rechtstreeks contact met mij. Ik bespreek uw wensen
+                  en de werkzaamheden vooraf, zodat duidelijk is wat u kunt
+                  verwachten.
                 </p>
               </div>
             </div>
 
             {/* FAQ */}
             <div>
-              <h2
-                className="text-2xl font-bold mb-6"
-                style={{ color: "#1a3a52" }}
-              >
+              <h2 className="mb-3 text-2xl font-bold text-[#1a3a52]">
                 Veelgestelde vragen
               </h2>
-              <p className="text-gray-600 mb-4 text-sm">
-                Antwoorden op de meest gestelde vragen over glasbewassing en
-                onze diensten.
+
+              <p className="mb-5 text-sm leading-relaxed text-gray-600">
+                Heeft u vragen over mijn werkzaamheden, planning of
+                werkwijze? Misschien vindt u hieronder alvast het antwoord.
               </p>
 
               <div className="space-y-3">
-                {faqs.map((faq, index) => (
-                  <div
-                    key={index}
-                    className="bg-white rounded-xl border border-gray-100 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleFAQ(index)}
-                      aria-expanded={openFAQ === index}
-                      className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
-                    >
-                      <span className="font-medium text-gray-900 text-sm md:text-base">
-                        {faq.question}
-                      </span>
-                      <ChevronDown
-                        className={`w-5 h-5 transition-transform flex-shrink-0 ml-4 ${
-                          openFAQ === index ? "rotate-180" : ""
-                        }`}
-                        style={{ color: "#1a3a52" }}
-                      />
-                    </button>
+                {faqs.map((faq, index) => {
+                  const isOpen = openFAQ === index;
+                  const answerId = `${faqId}-answer-${index}`;
 
-                    {openFAQ === index && (
-                      <div className="px-4 pb-4 text-gray-600 text-sm leading-relaxed">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  return (
+                    <div
+                      key={faq.question}
+                      className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleFAQ(index)}
+                        aria-expanded={isOpen}
+                        aria-controls={answerId}
+                        className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-gray-50"
+                      >
+                        <span className="text-sm font-semibold text-gray-900 md:text-base">
+                          {faq.question}
+                        </span>
+
+                        <ChevronDown
+                          className={`h-5 w-5 shrink-0 text-[#1a3a52] transition-transform ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div
+                          id={answerId}
+                          className="px-4 pb-4 text-sm leading-relaxed text-gray-600"
+                        >
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* Formulier */}
-          <div>
-            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-100 sticky top-24">
-              <h2
-                className="text-2xl font-bold mb-2"
-                style={{ color: "#1a3a52" }}
-              >
-                Vrijblijvende offerte aanvragen
-              </h2>
+          {/* Offerteformulier */}
+          <div className="lg:sticky lg:top-24">
+            <div
+              id="offerteformulier"
+              className="scroll-mt-28 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm md:p-8"
+            >
+              <div className="mb-7">
+                <span className="mb-3 inline-block rounded-full bg-[#1a3a52]/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#1a3a52]">
+                  OFFERTE AANVRAGEN
+                </span>
 
-              <p className="text-gray-600 text-sm mb-6">
-                Vul het formulier in en wij nemen binnen 24 uur contact met u
-                op. Geen verplichtingen.
-              </p>
+                <h2 className="mb-2 text-2xl font-bold text-[#1a3a52]">
+                  Vertel mij wat u nodig heeft
+                </h2>
+
+                <p className="text-sm leading-relaxed text-gray-600">
+                  Vul uw gegevens in en geef aan welke werkzaamheden u wilt
+                  laten uitvoeren. Ik neem persoonlijk contact met u op om
+                  uw aanvraag te bespreken.
+                </p>
+              </div>
+
+              <div className="mb-6 rounded-lg bg-gray-50 px-4 py-3 text-xs leading-relaxed text-gray-600">
+                Velden met een{" "}
+                <span className="font-semibold text-red-600">*</span> zijn
+                verplicht. De overige velden zijn optioneel.
+              </div>
 
               {status === "success" && (
                 <div
-                  className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-start gap-3"
+                  className="mb-6 flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-4"
                   role="status"
                   aria-live="polite"
                 >
-                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+
                   <div>
                     <p className="font-semibold text-green-800">
-                      Bedankt voor uw bericht!
+                      Bedankt voor uw aanvraag!
                     </p>
-                    <p className="text-green-700 text-sm">{statusMessage}</p>
-                    <p className="text-green-700 text-sm mt-1">
-                      Wij nemen zo snel mogelijk contact met u op.
+
+                    <p className="mt-1 text-sm leading-relaxed text-green-700">
+                      {statusMessage}
                     </p>
                   </div>
                 </div>
@@ -395,41 +560,43 @@ export default function ContactPage() {
 
               {status === "error" && (
                 <div
-                  className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3"
+                  className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
                   role="alert"
                   aria-live="assertive"
                 >
-                  <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+
                   <div>
                     <p className="font-semibold text-red-800">
-                      Er is iets misgegaan
+                      Uw aanvraag kon niet worden verzonden
                     </p>
-                    <p className="text-red-700 text-sm">{statusMessage}</p>
+
+                    <p className="mt-1 text-sm leading-relaxed text-red-700">
+                      {statusMessage}
+                    </p>
                   </div>
                 </div>
               )}
 
               <form
                 onSubmit={handleSubmit}
-                className="space-y-6"
-                aria-label="Vrijblijvende offerte aanvragen"
+                className="space-y-7"
+                aria-label="Offerte aanvragen bij D.T.G. Cleaning"
               >
                 {/* Contactgegevens */}
                 <fieldset className="space-y-5">
-                  <legend
-                    className="text-base font-semibold mb-4"
-                    style={{ color: "#1a3a52" }}
-                  >
-                    Uw contactgegevens
+                  <legend className="mb-4 text-base font-bold text-[#1a3a52]">
+                    1. Uw contactgegevens
                   </legend>
 
                   <div>
                     <label
                       htmlFor="name"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
                     >
-                      Naam <span className="text-red-500">*</span>
+                      Naam {requiredLabel}
                     </label>
+
                     <input
                       type="text"
                       id="name"
@@ -440,19 +607,19 @@ export default function ContactPage() {
                       value={formData.name}
                       onChange={handleChange}
                       className={inputClassName}
-                      style={inputStyle}
-                      placeholder="Uw naam"
+                      placeholder="Uw voor- en achternaam"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
                       <label
                         htmlFor="email"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="mb-1.5 block text-sm font-medium text-gray-700"
                       >
-                        E-mailadres <span className="text-red-500">*</span>
+                        E-mailadres {requiredLabel}
                       </label>
+
                       <input
                         type="email"
                         id="email"
@@ -463,21 +630,18 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={handleChange}
                         className={inputClassName}
-                        style={inputStyle}
-                        placeholder="uw@email.nl"
+                        placeholder="naam@voorbeeld.nl"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="phone"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="mb-1.5 block text-sm font-medium text-gray-700"
                       >
-                        Telefoonnummer{" "}
-                        <span className="text-gray-400 text-xs">
-                          (optioneel)
-                        </span>
+                        Telefoonnummer {optionalLabel}
                       </label>
+
                       <input
                         type="tel"
                         id="phone"
@@ -487,84 +651,123 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={handleChange}
                         className={inputClassName}
-                        style={inputStyle}
                         placeholder="06-12345678"
                       />
                     </div>
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor="customerType"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
+                    >
+                      Ik ben {requiredLabel}
+                    </label>
+
+                    <select
+                      id="customerType"
+                      name="customerType"
+                      required
+                      value={formData.customerType}
+                      onChange={handleChange}
+                      className={`${inputClassName} cursor-pointer`}
+                    >
+                      <option value="">Maak een keuze</option>
+                      <option value="particulier">Particulier</option>
+                      <option value="zakelijk">Zakelijk</option>
+                    </select>
+                  </div>
+
+                  {formData.customerType === "zakelijk" && (
+                    <div>
+                      <label
+                        htmlFor="company"
+                        className="mb-1.5 block text-sm font-medium text-gray-700"
+                      >
+                        Bedrijfsnaam {optionalLabel}
+                      </label>
+
+                      <input
+                        type="text"
+                        id="company"
+                        name="company"
+                        autoComplete="organization"
+                        maxLength={150}
+                        value={formData.company}
+                        onChange={handleChange}
+                        className={inputClassName}
+                        placeholder="Naam van uw bedrijf"
+                      />
+                    </div>
+                  )}
                 </fieldset>
 
                 <div className="border-t border-gray-100" />
 
-                {/* Locatie werkzaamheden */}
+                {/* Locatie */}
                 <fieldset className="space-y-5">
-                  <legend
-                    className="text-base font-semibold mb-4"
-                    style={{ color: "#1a3a52" }}
-                  >
-                    Locatie van de werkzaamheden
+                  <legend className="mb-4 text-base font-bold text-[#1a3a52]">
+                    2. Locatie van de werkzaamheden
                   </legend>
+
+                  <p className="-mt-2 text-sm leading-relaxed text-gray-500">
+                    Met de postcode en woonplaats kan ik beoordelen waar de
+                    werkzaamheden plaatsvinden.
+                  </p>
 
                   <div>
                     <label
                       htmlFor="street"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
                     >
-                      Straat en huisnummer{" "}
-                      <span className="text-red-500">*</span>
+                      Straat en huisnummer {optionalLabel}
                     </label>
+
                     <input
                       type="text"
                       id="street"
                       name="street"
                       autoComplete="street-address"
                       maxLength={150}
-                      required
                       value={formData.street}
                       onChange={handleChange}
                       className={inputClassName}
-                      style={inputStyle}
                       placeholder="Bijvoorbeeld Dorpsstraat 12"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="postalCode"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="mb-1.5 block text-sm font-medium text-gray-700"
                       >
-                        Postcode <span className="text-red-500">*</span>
+                        Postcode {requiredLabel}
                       </label>
+
                       <input
                         type="text"
                         id="postalCode"
                         name="postalCode"
                         autoComplete="postal-code"
+                        autoCapitalize="characters"
                         maxLength={7}
                         required
                         value={formData.postalCode}
                         onChange={handleChange}
                         className={inputClassName}
-                        style={inputStyle}
                         placeholder="1234 AB"
-                        aria-describedby="postalCodeHelp"
                       />
-                      <p
-                        id="postalCodeHelp"
-                        className="mt-1 text-xs text-gray-500"
-                      >
-                        Bijvoorbeeld 1234 AB
-                      </p>
                     </div>
 
                     <div>
                       <label
                         htmlFor="city"
-                        className="block text-sm font-medium text-gray-700 mb-1"
+                        className="mb-1.5 block text-sm font-medium text-gray-700"
                       >
-                        Woonplaats <span className="text-red-500">*</span>
+                        Woonplaats {requiredLabel}
                       </label>
+
                       <input
                         type="text"
                         id="city"
@@ -575,8 +778,7 @@ export default function ContactPage() {
                         value={formData.city}
                         onChange={handleChange}
                         className={inputClassName}
-                        style={inputStyle}
-                        placeholder="Bijvoorbeeld Nijkerk"
+                        placeholder="Bijvoorbeeld Putten"
                       />
                     </div>
                   </div>
@@ -586,21 +788,18 @@ export default function ContactPage() {
 
                 {/* Aanvraag */}
                 <fieldset className="space-y-5">
-                  <legend
-                    className="text-base font-semibold mb-4"
-                    style={{ color: "#1a3a52" }}
-                  >
-                    Uw aanvraag
+                  <legend className="mb-4 text-base font-bold text-[#1a3a52]">
+                    3. Uw aanvraag
                   </legend>
 
                   <div>
                     <label
                       htmlFor="service"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
                     >
-                      Welke dienst zoekt u?{" "}
-                      <span className="text-red-500">*</span>
+                      Welke dienst heeft u nodig? {requiredLabel}
                     </label>
+
                     <select
                       id="service"
                       name="service"
@@ -608,41 +807,48 @@ export default function ContactPage() {
                       value={formData.service}
                       onChange={handleChange}
                       className={`${inputClassName} cursor-pointer`}
-                      style={inputStyle}
                     >
                       <option value="">Selecteer een dienst</option>
                       <option value="glasbewassing">Glasbewassing</option>
+                      <option value="gevelreiniging">Gevelreiniging</option>
                       <option value="zonnepanelen">
-                        Zonnepanelen reiniging
+                        Zonnepanelen reinigen
                       </option>
-                      <option value="overig">Overig</option>
+                      <option value="dakgootonderhoud">
+                        Dakgootonderhoud
+                      </option>
+                      <option value="overig">Overige werkzaamheden</option>
                     </select>
+
+                    <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
+                      Wilt u meerdere werkzaamheden laten uitvoeren? Geef dit
+                      dan aan in uw bericht.
+                    </p>
                   </div>
 
                   <div>
                     <label
                       htmlFor="referral"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
                     >
-                      Hoe heeft u ons gevonden?{" "}
-                      <span className="text-gray-400 text-xs">
-                        (optioneel)
-                      </span>
+                      Hoe heeft u D.T.G. Cleaning gevonden? {optionalLabel}
                     </label>
+
                     <select
                       id="referral"
                       name="referral"
                       value={formData.referral}
                       onChange={handleChange}
                       className={`${inputClassName} cursor-pointer`}
-                      style={inputStyle}
                     >
-                      <option value="">Selecteer een optie</option>
+                      <option value="">Maak een keuze</option>
                       <option value="google">Via Google</option>
                       <option value="mond-tot-mond">
                         Via familie, vrienden of kennissen
                       </option>
-                      <option value="buren">Via buren in de straat</option>
+                      <option value="buren">
+                        Via buren of iemand uit de buurt
+                      </option>
                       <option value="herhaalklant">Ik ben al klant</option>
                       <option value="overig">Anders</option>
                     </select>
@@ -651,65 +857,67 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="message"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="mb-1.5 block text-sm font-medium text-gray-700"
                     >
-                      Bericht <span className="text-red-500">*</span>
+                      Toelichting {optionalLabel}
                     </label>
+
                     <textarea
                       id="message"
                       name="message"
-                      required
                       rows={5}
                       maxLength={3000}
                       value={formData.message}
                       onChange={handleChange}
                       className={`${inputClassName} resize-y`}
-                      style={inputStyle}
-                      placeholder="Vertel kort wat u nodig heeft, bijvoorbeeld: Ik ben op zoek naar een glazenwasser voor mijn woning in Nijkerk."
+                      placeholder="Heeft u aanvullende wensen of bijzonderheden? Dan kunt u die hier aangeven."
                     />
-                    <p className="mt-1 text-xs text-gray-500 text-right">
+
+                    <p className="mt-1 text-right text-xs text-gray-500">
                       {formData.message.length}/3000 tekens
                     </p>
                   </div>
                 </fieldset>
 
-                <div className="text-xs text-gray-500 flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>
-                    Uw gegevens worden vertrouwelijk behandeld en gebruikt om
-                    contact met u op te nemen over uw aanvraag.
-                  </span>
+                <div className="flex items-start gap-2 rounded-lg bg-gray-50 p-4 text-xs leading-relaxed text-gray-600">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1a3a52]" />
+
+                  <p>
+                    Uw gegevens worden gebruikt om uw aanvraag te behandelen
+                    en contact met u op te nemen.
+                  </p>
                 </div>
 
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="w-full text-white font-semibold py-4 px-6 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                  style={{ backgroundColor: "#1a3a52" }}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1a3a52] px-6 py-4 font-semibold text-white transition-colors hover:bg-[#294d68] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {status === "loading" ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Aanvraag versturen...
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Aanvraag wordt verzonden...
                     </>
                   ) : (
                     "Vrijblijvend offerte aanvragen"
                   )}
                 </button>
 
-                <p className="text-xs text-gray-500 text-center">
-                  Velden met een * zijn verplicht. Uw aanvraag is geheel
-                  vrijblijvend.
+                <p className="text-center text-xs leading-relaxed text-gray-500">
+                  Uw aanvraag is vrijblijvend. U zit nergens aan vast.
                 </p>
               </form>
 
-              <div className="mt-6 pt-6 border-t border-gray-100 flex items-center justify-between text-sm">
-                <span className="text-gray-500">Of bel direct:</span>
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-6 text-sm">
+                <span className="text-gray-500">
+                  Liever rechtstreeks contact?
+                </span>
+
                 <a
-                  href="tel:0634683019"
+                  href="tel:+31634683019"
                   className="font-semibold text-[#1a3a52] hover:underline"
                 >
-                  06-34683019
+                  Bel 06-34683019
                 </a>
               </div>
             </div>
@@ -718,17 +926,19 @@ export default function ContactPage() {
       </section>
 
       {/* Afsluitende CTA */}
-      <section className="py-16 bg-white border-t border-gray-100">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <div className="flex justify-center mb-4">
-            <MessageCircle className="w-12 h-12 text-[#1a3a52] opacity-20" />
+      <section className="border-t border-gray-100 bg-white py-16">
+        <div className="mx-auto max-w-3xl px-4 text-center">
+          <div className="mb-4 flex justify-center">
+            <MessageCircle className="h-11 w-11 text-[#1a3a52]/30" />
           </div>
-          <h2 className="text-2xl font-bold text-[#1a3a52] mb-2">
-            Wij helpen u graag verder
+
+          <h2 className="mb-3 text-2xl font-bold text-[#1a3a52]">
+            Heeft u nog een vraag?
           </h2>
-          <p className="text-gray-600">
-            Heeft u een vraag of wilt u een vrijblijvende offerte? Bel, mail of
-            stuur een bericht – wij reageren snel.
+
+          <p className="leading-relaxed text-gray-600">
+            Neem gerust contact met mij op. Ik bespreek graag met u wat
+            mogelijk is.
           </p>
         </div>
       </section>
