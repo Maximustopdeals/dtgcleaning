@@ -6,6 +6,7 @@ import {
   Mail,
   Phone,
   Sparkles,
+  FileText,
 } from "lucide-react";
 
 const quickLinks = [
@@ -110,7 +111,7 @@ export default function Footer() {
             </Link>
           </div>
 
-          {/* Contact */}
+          {/* Contact en bedrijfsgegevens */}
           <div>
             <h2 className="mb-5 text-lg font-semibold">Contact</h2>
 
@@ -139,6 +140,18 @@ export default function Footer() {
                   />
                   +31 6 34683019
                 </a>
+              </li>
+
+              <li>
+                <div className="flex items-center gap-3 text-sm text-white/75">
+                  <FileText
+                    className="h-5 w-5 shrink-0 text-[#45C5E8]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    KvK-nummer: 82085749
+                  </span>
+                </div>
               </li>
             </ul>
 
