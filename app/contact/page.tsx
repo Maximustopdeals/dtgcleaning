@@ -220,7 +220,7 @@ export default function ContactPage() {
 
       {/* Hero */}
       <section
-        className="relative isolate overflow-hidden bg-[#1a3a52] text-white"
+        className="relative isolate overflow-hidden bg-[#0F2A57] text-white"
         aria-labelledby="contact-hero-title"
       >
         {/* Subtiele achtergrondaccenten */}
@@ -262,7 +262,7 @@ export default function ContactPage() {
               <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <a
                   href="#offerteformulier"
-                  className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#0FA1CF] px-7 py-4 font-semibold text-white shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D91BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a3a52]"
+                  className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#0FA1CF] px-7 py-4 font-semibold text-white shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D91BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2A57]"
                 >
                   Vrijblijvend offerte aanvragen
                   <ChevronDown className="h-5 w-5" aria-hidden="true" />
