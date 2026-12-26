@@ -1,19 +1,21 @@
 version: 2
+
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+
+    # Controleer wekelijks op beschikbare updates
     schedule:
       interval: "weekly"
-    
-    # Voorkom dat je overspoeld wordt met Pull Requests
+
+    # Beperk het aantal gelijktijdige Dependabot Pull Requests
     open-pull-requests-limit: 5
-    
-    # Voeg automatisch labels toe voor overzicht
+
+    # Geef dependency-updates automatisch een herkenbaar label
     labels:
       - "dependencies"
-      - "security"
-      
-    # Groepeer kleine (minor) en patch-updates in één Pull Request
+
+    # Groepeer minor- en patchupdates in één Pull Request
     groups:
       minor-and-patch:
         patterns:
@@ -21,8 +23,9 @@ updates:
         update-types:
           - "minor"
           - "patch"
-          
-    # Negeer grote (major) updates voor Tailwind CSS om build-fouten te voorkomen
+
+    # Voorkom onverwachte major-updates van Tailwind CSS
     ignore:
       - dependency-name: "tailwindcss"
-        update-types: ["version-update:semver-major"]
+        update-types:
+          - "version-update:semver-major"
