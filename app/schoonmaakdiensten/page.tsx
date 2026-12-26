@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -379,7 +379,7 @@ export default function SchoonmaakdienstenPage() {
                       </ul>
 
                       <Link
-                        href="/contact"
+                        href="/contact/?intent=offerte"
                         className="group mt-9 inline-flex items-center rounded-full bg-[#0F2A57] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#0F2A57]/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#173B70] hover:shadow-xl"
                       >
                         Vraag vrijblijvend een offerte aan

@@ -26,6 +26,7 @@ export function createInternalNotification(
   const formattedPostalCode = formatPostalCode(data.postalCode);
 
   const details: DetailRow[] = [
+    { label: "Contactdoel", value: data.intent === "offerte" ? "Vrijblijvende offerteaanvraag" : "Algemene vraag / informatie" },
     { label: "Naam", value: data.name },
     { label: "E-mailadres", value: data.email },
     { label: "Telefoonnummer", value: displayValue(data.phone) },
@@ -58,7 +59,14 @@ export function createInternalNotification(
     .join("\n");
 
   const safeName = sanitizeSubject(data.name);
-  const subject = `Nieuwe offerteaanvraag van ${safeName}`;
+  const isQuoteRequest = data.intent === "offerte";
+  const requestType = isQuoteRequest
+    ? "Vrijblijvende offerteaanvraag"
+    : "Algemene vraag / informatie";
+  const requestHeading = isQuoteRequest
+    ? "Nieuwe offerteaanvraag"
+    : "Nieuw contactbericht";
+  const subject = `${isQuoteRequest ? "Nieuwe offerteaanvraag" : "Nieuwe vraag"} van ${safeName}`;
 
   const html = `
 <!DOCTYPE html>
@@ -67,7 +75,7 @@ export function createInternalNotification(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
-  <title>Nieuwe offerteaanvraag</title>
+  <title>${requestHeading}</title>
 </head>
 <body style="margin:0;padding:0;background-color:${EMAIL_BRAND.background};font-family:Arial,Helvetica,sans-serif;color:${EMAIL_BRAND.text};">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:${EMAIL_BRAND.background};">
@@ -82,15 +90,15 @@ export function createInternalNotification(
                 D.T.G. CLEANING
               </p>
               <h1 style="margin:0;color:#ffffff;font-size:25px;line-height:1.35;font-weight:700;">
-                Nieuwe offerteaanvraag
+                ${requestHeading}
               </h1>
               <p style="margin:12px 0 0;color:#dbe7ef;font-size:14px;line-height:1.7;">
-                Er is een nieuwe aanvraag ontvangen via de website.
+                ${isQuoteRequest ? "Er is een nieuwe offerteaanvraag ontvangen via de website." : "Er is een nieuw bericht ontvangen via de website."}
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;">
                 <tr>
                   <td style="padding:8px 13px;background-color:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:5px;color:#ffffff;font-size:12px;font-weight:600;">
-                    ${escapeHtml(data.service)}
+                    ${escapeHtml(requestType)} · ${escapeHtml(data.service)}
                   </td>
                 </tr>
               </table>
@@ -124,7 +132,7 @@ export function createInternalNotification(
           <tr>
             <td style="padding:22px 32px 30px;">
               <h2 style="margin:0 0 13px;color:${EMAIL_BRAND.navy};font-size:17px;line-height:1.4;">
-                Bericht van de klant
+                ${isQuoteRequest ? "Toelichting bij de offerteaanvraag" : "Vraag of bericht van de klant"}
               </h2>
               <div style="padding:20px;background-color:#f5f9fb;border:1px solid #e1edf2;border-left:4px solid ${EMAIL_BRAND.cyan};border-radius:6px;color:${EMAIL_BRAND.text};font-size:14px;line-height:1.9;overflow-wrap:anywhere;">
                 ${formatMessageHtml(data.message)}
@@ -171,9 +179,9 @@ export function createInternalNotification(
 
   const text = `
 D.T.G. CLEANING
-NIEUWE OFFERTEAANVRAAG
+${requestHeading.toUpperCase()}
 
-Er is een nieuwe aanvraag ontvangen via de website.
+${isQuoteRequest ? "Er is een nieuwe offerteaanvraag ontvangen via de website." : "Er is een nieuw bericht ontvangen via de website."}
 
 GEGEVENS VAN DE AANVRAGER
 ${textRows}

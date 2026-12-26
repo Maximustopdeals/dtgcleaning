@@ -138,7 +138,7 @@ export default function WerkgebiedPage() {
 
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/contact/"
+                  href="/contact/?intent=offerte"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0FA1CF] px-7 py-4 font-semibold text-white transition-colors hover:bg-[#0c8db6]"
                 >
                   Vraag een offerte aan
@@ -496,7 +496,7 @@ export default function WerkgebiedPage() {
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
-                href="/contact/"
+                href="/contact/?intent=offerte"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0FA1CF] px-7 py-4 font-semibold text-white transition-colors hover:bg-[#0c8db6]"
               >
                 <Mail className="h-5 w-5" />

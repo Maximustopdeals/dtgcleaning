@@ -17,7 +17,11 @@ type CustomerConfirmationEmail = {
 export function createCustomerConfirmation(
   data: ContactEmailData,
 ): CustomerConfirmationEmail {
-  const subject = "We hebben uw aanvraag ontvangen | D.T.G. Cleaning";
+  const isQuoteRequest = data.intent === "offerte";
+  const requestLabel = isQuoteRequest ? "offerteaanvraag" : "bericht";
+  const subject = isQuoteRequest
+    ? "We hebben uw offerteaanvraag ontvangen | D.T.G. Cleaning"
+    : "We hebben uw bericht ontvangen | D.T.G. Cleaning";
 
   const name = escapeHtml(displayValue(data.name));
   const service = escapeHtml(displayValue(data.service));
@@ -53,7 +57,7 @@ export function createCustomerConfirmation(
           <tr>
             <td style="padding:38px 36px 20px;">
               <p style="margin:0 0 12px;color:${EMAIL_BRAND.cyan};font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">
-                Aanvraag ontvangen
+                ${isQuoteRequest ? "Offerteaanvraag ontvangen" : "Bericht ontvangen"}
               </p>
 
               <h1 style="margin:0 0 18px;color:${EMAIL_BRAND.navyDark};font-size:27px;line-height:1.3;font-weight:700;">
@@ -61,11 +65,15 @@ export function createCustomerConfirmation(
               </h1>
 
               <p style="margin:0 0 16px;font-size:15px;line-height:1.8;color:${EMAIL_BRAND.text};">
-                We hebben uw aanvraag in goede orde ontvangen. Bedankt voor uw interesse in D.T.G. Cleaning.
+                ${isQuoteRequest
+                  ? "We hebben uw offerteaanvraag in goede orde ontvangen. Bedankt voor uw interesse in D.T.G. Cleaning."
+                  : "We hebben uw bericht in goede orde ontvangen. Bedankt dat u contact heeft opgenomen met D.T.G. Cleaning."}
               </p>
 
               <p style="margin:0;font-size:15px;line-height:1.8;color:${EMAIL_BRAND.text};">
-                We bekijken uw aanvraag zorgvuldig en nemen persoonlijk contact met u op.
+                ${isQuoteRequest
+                  ? "We bekijken uw offerteaanvraag zorgvuldig en nemen persoonlijk contact met u op."
+                  : "We lezen uw bericht zorgvuldig en nemen persoonlijk contact met u op."}
               </p>
             </td>
           </tr>
@@ -76,7 +84,7 @@ export function createCustomerConfirmation(
                 <tr>
                   <td style="padding:20px 22px;">
                     <p style="margin:0 0 15px;color:${EMAIL_BRAND.navyDark};font-size:15px;font-weight:700;">
-                      Uw aanvraag in het kort
+                      ${isQuoteRequest ? "Uw offerteaanvraag in het kort" : "Uw bericht in het kort"}
                     </p>
 
                     <p style="margin:0 0 9px;font-size:13px;line-height:1.6;color:${EMAIL_BRAND.muted};">
@@ -152,7 +160,7 @@ export function createCustomerConfirmation(
         </table>
 
         <p style="max-width:580px;margin:18px auto 0;color:${EMAIL_BRAND.muted};font-size:11px;line-height:1.6;text-align:center;">
-          Dit is een automatische bevestiging van uw aanvraag bij D.T.G. Cleaning.
+          Dit is een automatische bevestiging van uw ${requestLabel} bij D.T.G. Cleaning.
         </p>
       </td>
     </tr>
@@ -164,12 +172,16 @@ export function createCustomerConfirmation(
     "D.T.G. Cleaning",
     "Schoonmaak met aandacht",
     "",
-    `Bedankt voor uw bericht, ${displayValue(data.name)}.`,
+    `Bedankt voor uw ${requestLabel}, ${displayValue(data.name)}.`,
     "",
-    "We hebben uw aanvraag in goede orde ontvangen. Bedankt voor uw interesse in D.T.G. Cleaning.",
-    "We bekijken uw aanvraag zorgvuldig en nemen persoonlijk contact met u op.",
+    isQuoteRequest
+      ? "We hebben uw offerteaanvraag in goede orde ontvangen. Bedankt voor uw interesse in D.T.G. Cleaning."
+      : "We hebben uw bericht in goede orde ontvangen. Bedankt dat u contact heeft opgenomen met D.T.G. Cleaning.",
+    isQuoteRequest
+      ? "We bekijken uw offerteaanvraag zorgvuldig en nemen persoonlijk contact met u op."
+      : "We lezen uw bericht zorgvuldig en nemen persoonlijk contact met u op.",
     "",
-    "UW AANVRAAG IN HET KORT",
+    isQuoteRequest ? "UW OFFERTEAANVRAAG IN HET KORT" : "UW BERICHT IN HET KORT",
     `Dienst: ${displayValue(data.service)}`,
     `Plaats: ${displayValue(data.city)}`,
     ...(data.message.trim()

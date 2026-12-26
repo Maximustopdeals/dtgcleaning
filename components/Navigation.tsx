@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -71,7 +71,7 @@ export default function Navigation() {
             </a>
 
             <Link
-              href="/contact/"
+              href="/contact/?intent=offerte"
               className="bg-[#1a3a52] hover:bg-[#2c4a66] text-white rounded-full px-6 py-2 font-semibold"
             >
               Gratis offerte
@@ -130,7 +130,7 @@ export default function Navigation() {
               </a>
 
               <Link
-                href="/contact/"
+                href="/contact/?intent=offerte"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="bg-[#1a3a52] text-white rounded-full py-3 text-center font-semibold"
               >

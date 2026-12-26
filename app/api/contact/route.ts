@@ -234,6 +234,7 @@ export async function POST(request: Request) {
     );
   }
 
+  const intent = getString(body.intent);
   const name = getString(body.name);
   const email = getString(body.email).toLowerCase();
   const phone = getString(body.phone);
@@ -245,6 +246,17 @@ export async function POST(request: Request) {
   const service = getString(body.service);
   const referral = getString(body.referral);
   const message = getString(body.message);
+
+  // Het doel van het contact is verplicht en wordt server-side gevalideerd.
+  if (intent !== "offerte" && intent !== "vraag") {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Kies alstublieft of u een offerte wilt aanvragen of een vraag heeft.",
+      },
+      { status: 400 },
+    );
+  }
 
   // Verplichte velden.
   if (
@@ -361,6 +373,7 @@ export async function POST(request: Request) {
   }
 
   const emailData: ContactEmailData = {
+    intent,
     name,
     email,
     phone,
@@ -452,6 +465,8 @@ export async function POST(request: Request) {
   return NextResponse.json({
     success: true,
     message:
-      "Uw aanvraag is succesvol ontvangen. Ik neem persoonlijk contact met u op.",
+      intent === "offerte"
+        ? "Uw offerteaanvraag is succesvol ontvangen. Ik neem persoonlijk contact met u op."
+        : "Uw bericht is succesvol ontvangen. Ik neem persoonlijk contact met u op.",
   });
 }

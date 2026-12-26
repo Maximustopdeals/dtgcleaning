@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -152,7 +152,7 @@ export default function HomePage() {
 
               <div className="mt-10 flex flex-col gap-4 sm:flex-row">
                 <Link
-                  href="/contact"
+                  href="/contact/?intent=offerte"
                   className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0FA1CF] px-8 py-4 font-bold text-white shadow-lg shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#078BB5]"
                 >
                   Vraag een offerte aan
@@ -332,7 +332,7 @@ export default function HomePage() {
               </div>
 
               <Link
-                href="/contact"
+                href="/contact/?intent=offerte"
                 className="mt-8 inline-flex items-center gap-3 font-bold text-[#0F2A57] transition-colors hover:text-[#0FA1CF]"
               >
                 Vraag vrijblijvend een offerte aan
@@ -755,7 +755,7 @@ export default function HomePage() {
             </p>
 
             <Link
-              href="/contact"
+              href="/contact/?intent=offerte"
               className="mt-10 inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0FA1CF] px-9 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#078BB5]"
             >
               Vraag een offerte aan

@@ -1,4 +1,7 @@
+export type ContactIntent = "offerte" | "vraag";
+
 export type ContactEmailData = {
+  intent: ContactIntent;
   name: string;
   email: string;
   phone: string;

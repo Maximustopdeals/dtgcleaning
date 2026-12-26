@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -156,7 +156,7 @@ export default function Footer() {
             </ul>
 
             <Link
-              href="/contact"
+              href="/contact/?intent=offerte"
               className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0FA1CF] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0D8DB6]"
             >
               Vraag een offerte aan

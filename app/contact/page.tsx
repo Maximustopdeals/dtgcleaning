@@ -5,6 +5,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import BackToTop from "@/components/BackToTop";
 
 import {
+  Suspense,
   useEffect,
   useId,
   useRef,
@@ -12,6 +13,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
+import { useSearchParams } from "next/navigation";
 
 import {
   Phone,
@@ -26,7 +28,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+type ContactIntent = "" | "offerte" | "vraag";
+
 type FormData = {
+  intent: ContactIntent;
   name: string;
   email: string;
   phone: string;
@@ -42,6 +47,7 @@ type FormData = {
 };
 
 const initialFormData: FormData = {
+  intent: "",
   name: "",
   email: "",
   phone: "",
@@ -135,9 +141,16 @@ const optionalLabel = (
   </span>
 );
 
-export default function ContactPage() {
+function ContactPageContent({
+  initialIntent,
+}: {
+  initialIntent: ContactIntent;
+}) {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
-  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [formData, setFormData] = useState<FormData>(() => ({
+    ...initialFormData,
+    intent: initialIntent,
+  }));
 
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
@@ -184,6 +197,21 @@ export default function ContactPage() {
     }
   };
 
+
+  const handleIntentChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const intent = event.currentTarget.value as ContactIntent;
+
+    setFormData((previous) => ({
+      ...previous,
+      intent,
+    }));
+
+    if (status === "error") {
+      setStatus("idle");
+      setStatusMessage("");
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -211,7 +239,6 @@ export default function ContactPage() {
           data.message || "Uw aanvraag is succesvol ontvangen.",
         );
 
-        setFormData({ ...initialFormData });
         setStatus("success");
       } else {
         setStatusMessage(
@@ -237,7 +264,10 @@ export default function ContactPage() {
   const resetForm = () => {
     setStatus("idle");
     setStatusMessage("");
-    setFormData({ ...initialFormData });
+    setFormData({
+      ...initialFormData,
+      intent: initialIntent,
+    });
   };
 
   return (
@@ -291,6 +321,12 @@ export default function ContactPage() {
               <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <a
                   href="#offerteformulier"
+                  onClick={() =>
+                    setFormData((previous) => ({
+                      ...previous,
+                      intent: "offerte",
+                    }))
+                  }
                   className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#0FA1CF] px-7 py-4 font-semibold text-white shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D91BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2A57]"
                 >
                   Vrijblijvend offerte aanvragen
@@ -545,19 +581,33 @@ export default function ContactPage() {
             >
               <div className="mb-7">
                 <span className="mb-3 inline-block rounded-full bg-[#1a3a52]/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#1a3a52]">
-                  OFFERTE AANVRAGEN
+                  {formData.intent === "offerte"
+                    ? "VRIJBLIJVENDE OFFERTE"
+                    : formData.intent === "vraag"
+                      ? "VRAAG OF INFORMATIE"
+                      : "CONTACT OPNEMEN"}
                 </span>
 
                 <h2 className="mb-2 text-2xl font-bold text-[#1a3a52]">
                   {status === "success"
-                    ? "Uw aanvraag is ontvangen"
-                    : "Vertel mij wat u nodig heeft"}
+                    ? formData.intent === "offerte"
+                      ? "Uw offerteaanvraag is ontvangen"
+                      : "Uw bericht is ontvangen"
+                    : formData.intent === "offerte"
+                      ? "Vraag vrijblijvend uw offerte aan"
+                      : formData.intent === "vraag"
+                        ? "Stel uw vraag"
+                        : "Waarmee kan ik u helpen?"}
                 </h2>
 
                 <p className="text-sm leading-relaxed text-gray-600">
                   {status === "success"
-                    ? "Dank u wel voor uw vertrouwen. Hieronder leest u wat u kunt verwachten."
-                    : "Vul uw gegevens in en geef aan welke werkzaamheden u wilt laten uitvoeren. Ik neem persoonlijk contact met u op om uw aanvraag te bespreken."}
+                    ? "Dank u wel voor uw bericht. Hieronder leest u wat u kunt verwachten."
+                    : formData.intent === "offerte"
+                      ? "Vul uw gegevens in en vertel mij welke werkzaamheden u wilt laten uitvoeren. Ik neem persoonlijk contact met u op om uw offerteaanvraag te bespreken."
+                      : formData.intent === "vraag"
+                        ? "Vul uw gegevens in en stel uw vraag. Ik neem persoonlijk contact met u op om u verder te helpen."
+                        : "Kies eerst waarvoor u contact opneemt. Daarna kunt u uw gegevens en toelichting invullen."}
                 </p>
               </div>
 
@@ -579,11 +629,15 @@ export default function ContactPage() {
                     </div>
 
                     <span className="mt-6 text-xs font-bold tracking-[0.18em] text-green-700">
-                      AANVRAAG SUCCESVOL ONTVANGEN
+                      {formData.intent === "offerte"
+                        ? "OFFERTEAANVRAAG SUCCESVOL ONTVANGEN"
+                        : "BERICHT SUCCESVOL ONTVANGEN"}
                     </span>
 
                     <h3 className="mt-3 text-2xl font-bold text-[#1a3a52] sm:text-3xl">
-                      Bedankt voor uw aanvraag!
+                      {formData.intent === "offerte"
+                        ? "Bedankt voor uw offerteaanvraag!"
+                        : "Bedankt voor uw bericht!"}
                     </h3>
 
                     <p className="mt-4 max-w-md text-sm leading-7 text-gray-600 sm:text-base">
@@ -599,9 +653,9 @@ export default function ContactPage() {
                     </h4>
 
                     <p className="mt-2 text-sm leading-7 text-gray-600">
-                      Uw aanvraag is ontvangen. Ik bekijk uw gegevens en neem
-                      persoonlijk contact met u op om uw wensen en de
-                      werkzaamheden te bespreken.
+                      {formData.intent === "offerte"
+                        ? "Ik bekijk uw gegevens en neem persoonlijk contact met u op om uw wensen en de werkzaamheden te bespreken."
+                        : "Ik lees uw bericht zorgvuldig en neem persoonlijk contact met u op om uw vraag te beantwoorden."}
                     </p>
                   </div>
 
@@ -648,7 +702,9 @@ export default function ContactPage() {
 
                   <div>
                     <p className="font-semibold text-red-800">
-                      Uw aanvraag kon niet worden verzonden
+                      {formData.intent === "offerte"
+                        ? "Uw offerteaanvraag kon niet worden verzonden"
+                        : "Uw bericht kon niet worden verzonden"}
                     </p>
 
                     <p className="mt-1 text-sm leading-relaxed text-red-700">
@@ -669,7 +725,11 @@ export default function ContactPage() {
                   <form
                     onSubmit={handleSubmit}
                     className="space-y-7"
-                    aria-label="Offerte aanvragen bij D.T.G. Cleaning"
+                    aria-label={
+                      formData.intent === "offerte"
+                        ? "Offerte aanvragen bij D.T.G. Cleaning"
+                        : "Contactformulier van D.T.G. Cleaning"
+                    }
                   >
                     {/* Honeypot tegen eenvoudige spambots */}
                     <div
@@ -689,10 +749,81 @@ export default function ContactPage() {
                       />
                     </div>
 
+                    {/* Reden van contact */}
+                    <fieldset className="space-y-4">
+                      <legend className="text-base font-bold text-[#1a3a52]">
+                        1. Waarmee kan ik u helpen?
+                        <span className="ml-1 text-red-600" aria-hidden="true">*</span>
+                        <span className="sr-only"> verplicht</span>
+                      </legend>
+
+                      <p className="text-sm leading-relaxed text-gray-600">
+                        Kies wat het beste bij uw bericht past.
+                      </p>
+
+                      <label
+                        htmlFor="intent-offerte"
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                          formData.intent === "offerte"
+                            ? "border-[#0FA1CF] bg-[#0FA1CF]/5 ring-1 ring-[#0FA1CF]/20"
+                            : "border-gray-200 bg-white hover:border-[#1a3a52]/40"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          id="intent-offerte"
+                          name="intent"
+                          value="offerte"
+                          checked={formData.intent === "offerte"}
+                          onChange={handleIntentChange}
+                          required
+                          className="mt-1 h-4 w-4 accent-[#0FA1CF]"
+                        />
+                        <span>
+                          <span className="block font-semibold text-[#1a3a52]">
+                            Ik wil graag een vrijblijvende offerte ontvangen
+                          </span>
+                          <span className="mt-1 block text-sm leading-6 text-gray-500">
+                            Vertel mij welke werkzaamheden u wilt laten uitvoeren.
+                          </span>
+                        </span>
+                      </label>
+
+                      <label
+                        htmlFor="intent-vraag"
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                          formData.intent === "vraag"
+                            ? "border-[#0FA1CF] bg-[#0FA1CF]/5 ring-1 ring-[#0FA1CF]/20"
+                            : "border-gray-200 bg-white hover:border-[#1a3a52]/40"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          id="intent-vraag"
+                          name="intent"
+                          value="vraag"
+                          checked={formData.intent === "vraag"}
+                          onChange={handleIntentChange}
+                          required
+                          className="mt-1 h-4 w-4 accent-[#0FA1CF]"
+                        />
+                        <span>
+                          <span className="block font-semibold text-[#1a3a52]">
+                            Ik heb een vraag of wil meer informatie
+                          </span>
+                          <span className="mt-1 block text-sm leading-6 text-gray-500">
+                            Stel uw vraag of geef aan waarover u meer wilt weten.
+                          </span>
+                        </span>
+                      </label>
+                    </fieldset>
+
+                    <div className="border-t border-gray-100" />
+
                     {/* Contactgegevens */}
                     <fieldset className="space-y-5">
                       <legend className="mb-4 text-base font-bold text-[#1a3a52]">
-                        1. Uw contactgegevens
+                        2. Uw contactgegevens
                       </legend>
 
                       <div>
@@ -813,7 +944,7 @@ export default function ContactPage() {
                     {/* Locatie */}
                     <fieldset className="space-y-5">
                       <legend className="mb-4 text-base font-bold text-[#1a3a52]">
-                        2. Locatie van de werkzaamheden
+                        3. Locatie van de werkzaamheden
                       </legend>
 
                       <p className="-mt-2 text-sm leading-relaxed text-gray-500">
@@ -895,7 +1026,7 @@ export default function ContactPage() {
                     {/* Aanvraag */}
                     <fieldset className="space-y-5">
                       <legend className="mb-4 text-base font-bold text-[#1a3a52]">
-                        3. Uw aanvraag
+                        4. Uw aanvraag
                       </legend>
 
                       <div>
@@ -1069,5 +1200,40 @@ export default function ContactPage() {
       <WhatsAppButton />
       <BackToTop />
     </div>
+  );
+}
+
+function ContactPageWithSearchParams() {
+  const searchParams = useSearchParams();
+  const queryIntent = searchParams.get("intent");
+
+  const initialIntent: ContactIntent =
+    queryIntent === "offerte"
+      ? "offerte"
+      : queryIntent === "advies"
+        ? "vraag"
+        : "";
+
+  return (
+    <ContactPageContent
+      key={initialIntent}
+      initialIntent={initialIntent}
+    />
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="min-h-screen bg-gray-50"
+          aria-busy="true"
+          aria-label="Contactpagina laden"
+        />
+      }
+    >
+      <ContactPageWithSearchParams />
+    </Suspense>
   );
 }
